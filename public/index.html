@@ -1,0 +1,422 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact Hospital Console</title>
+  <style>
+    :root {
+      --paper: rgba(255, 251, 245, 0.88);
+      --ink: #1c1a17;
+      --muted: #6e675f;
+      --line: rgba(28, 26, 23, 0.12);
+      --accent: #0f766e;
+      --accent-strong: #115e59;
+      --danger: #b42318;
+      --shadow: 0 18px 40px rgba(62, 39, 22, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(15, 118, 110, 0.18), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(180, 35, 24, 0.14), transparent 26%),
+        linear-gradient(135deg, #efe7da 0%, #f7f2eb 45%, #efe6d8 100%);
+      padding: 32px 16px;
+    }
+
+    .shell { max-width: 1080px; margin: 0 auto; }
+    .hero { margin-bottom: 20px; }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(32px, 4vw, 52px);
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .summary {
+      max-width: 720px;
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 420px) minmax(320px, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      padding: 22px;
+    }
+
+    .card h2 { margin: 0 0 6px; font-size: 20px; }
+    .card p { margin: 0 0 18px; color: var(--muted); line-height: 1.5; }
+
+    .field { display: grid; gap: 8px; margin-bottom: 16px; }
+    .field label { font-size: 14px; font-weight: 600; }
+
+    .field input[type="text"],
+    .field input[type="tel"] {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(28, 26, 23, 0.16);
+      background: rgba(255, 255, 255, 0.78);
+      font-size: 15px;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 140ms ease, transform 140ms ease;
+    }
+
+    .field input[type="text"]:focus,
+    .field input[type="tel"]:focus {
+      border-color: rgba(15, 118, 110, 0.7);
+      transform: translateY(-1px);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(28, 26, 23, 0.16);
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    .checkbox-row input {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--accent);
+    }
+
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+
+    button {
+      appearance: none;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 140ms ease, opacity 140ms ease, background 140ms ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:disabled { opacity: 0.55; cursor: wait; transform: none; }
+    .primary { background: var(--accent); color: #fff; }
+    .primary:hover { background: var(--accent-strong); }
+    .secondary { background: rgba(28, 26, 23, 0.08); color: var(--ink); }
+    .danger { background: rgba(180, 35, 24, 0.12); color: var(--danger); }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+      background: rgba(255, 255, 255, 0.58);
+    }
+
+    .stat span {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 18px;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    .note {
+      margin: 16px 0 0;
+      padding: 14px 16px;
+      border-left: 3px solid rgba(180, 35, 24, 0.5);
+      background: rgba(180, 35, 24, 0.06);
+      color: #6b2a20;
+      border-radius: 12px;
+      line-height: 1.5;
+    }
+
+    .logs {
+      margin: 0;
+      padding: 16px;
+      min-height: 320px;
+      max-height: 420px;
+      overflow: auto;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: #171512;
+      color: #f9f3ea;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .message { margin-top: 14px; min-height: 22px; font-size: 14px; color: var(--muted); }
+    .message.error { color: var(--danger); }
+    .message.success { color: var(--accent-strong); }
+
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+      .status-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <p class="eyebrow">Manual Trigger Console</p>
+      <h1>手机号与姓名手动录入</h1>
+      <p class="summary">
+        本地页面会先更新当前配置，再调用运行接口。你可以在这里直接填手机号、姓名和浏览器模式，并实时查看任务状态与最近日志。
+      </p>
+    </section>
+
+    <section class="grid">
+      <section class="card">
+        <h2>任务参数</h2>
+        <p>手机号只接受数字。无头模式适合后台运行；关闭时会显示浏览器窗口，便于本地排查。</p>
+
+        <form id="task-form">
+          <div class="field">
+            <label for="tel-number">手机号</label>
+            <input id="tel-number" name="TEL_NUMBER" type="tel" inputmode="numeric" pattern="[0-9]+" placeholder="13800138000" required />
+          </div>
+
+          <div class="field">
+            <label for="tel-name">姓名</label>
+            <input id="tel-name" name="TEL_NAME" type="text" placeholder="张三" />
+          </div>
+
+          <div class="field">
+            <label for="headless-mode">无头模式</label>
+            <div class="checkbox-row">
+              <input id="headless-mode" name="HEADLESS" type="checkbox" />
+              <span>启用后不显示浏览器窗口</span>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="primary" type="submit" id="run-button">保存并运行</button>
+            <button class="secondary" type="button" id="refresh-button">刷新状态</button>
+            <button class="danger" type="button" id="stop-button">停止任务</button>
+          </div>
+        </form>
+
+        <div id="message" class="message"></div>
+
+        <div class="note">
+          本页是现有 Express API 的本地控制台。若你只是本机使用，直接运行 <code>start-local.bat</code> 或 <code>npm run api</code> 即可。
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>运行状态</h2>
+        <p>状态面板每 5 秒自动刷新一次，也可以手动刷新。</p>
+
+        <div class="status-grid">
+          <div class="stat">
+            <span>运行中</span>
+            <strong id="status-running">-</strong>
+          </div>
+          <div class="stat">
+            <span>任务 ID</span>
+            <strong id="status-task-id">-</strong>
+          </div>
+          <div class="stat">
+            <span>成功数 / 总数</span>
+            <strong id="status-progress">-</strong>
+          </div>
+          <div class="stat">
+            <span>当前 URL</span>
+            <strong id="status-current-url">-</strong>
+          </div>
+        </div>
+
+        <pre class="logs" id="status-logs">Loading...</pre>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById('task-form');
+    const telNumberInput = document.getElementById('tel-number');
+    const telNameInput = document.getElementById('tel-name');
+    const headlessInput = document.getElementById('headless-mode');
+    const runButton = document.getElementById('run-button');
+    const refreshButton = document.getElementById('refresh-button');
+    const stopButton = document.getElementById('stop-button');
+    const messageBox = document.getElementById('message');
+
+    const runningEl = document.getElementById('status-running');
+    const taskIdEl = document.getElementById('status-task-id');
+    const progressEl = document.getElementById('status-progress');
+    const currentUrlEl = document.getElementById('status-current-url');
+    const logsEl = document.getElementById('status-logs');
+
+    function setMessage(text, type = '') {
+      messageBox.textContent = text;
+      messageBox.className = type ? `message ${type}` : 'message';
+    }
+
+    function setBusy(isBusy) {
+      runButton.disabled = isBusy;
+    }
+
+    async function readConfig() {
+      const response = await fetch('/config');
+      if (!response.ok) {
+        throw new Error('读取配置失败');
+      }
+
+      const payload = await response.json();
+      if (payload.TEL_NUMBER) {
+        telNumberInput.value = payload.TEL_NUMBER.replace(/\*/g, '');
+      }
+      if (typeof payload.TEL_NAME === 'string') {
+        telNameInput.value = payload.TEL_NAME;
+      }
+      headlessInput.checked = Boolean(payload.HEADLESS);
+    }
+
+    async function readStatus() {
+      const response = await fetch('/status');
+      if (!response.ok) {
+        throw new Error('读取状态失败');
+      }
+
+      const payload = await response.json();
+      runningEl.textContent = payload.isRunning ? 'Yes' : 'No';
+      taskIdEl.textContent = payload.taskId || '-';
+      progressEl.textContent = `${payload.successCount || 0} / ${payload.totalCount || 0}`;
+      currentUrlEl.textContent = payload.currentUrl || '-';
+      logsEl.textContent = Array.isArray(payload.logs) && payload.logs.length
+        ? payload.logs.join('\n')
+        : 'No logs yet.';
+    }
+
+    async function saveConfigAndRun(event) {
+      event.preventDefault();
+
+      const telNumber = telNumberInput.value.trim();
+      const telName = telNameInput.value.trim();
+      const headless = headlessInput.checked;
+
+      if (!/^\d+$/.test(telNumber)) {
+        setMessage('手机号只能包含数字。', 'error');
+        telNumberInput.focus();
+        return;
+      }
+
+      setBusy(true);
+      setMessage('正在提交任务...');
+
+      try {
+        const configResponse = await fetch('/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            TEL_NUMBER: telNumber,
+            TEL_NAME: telName,
+            HEADLESS: headless
+          })
+        });
+
+        if (!configResponse.ok) {
+          throw new Error('保存配置失败');
+        }
+
+        const runResponse = await fetch('/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            TEL_NUMBER: telNumber,
+            TEL_NAME: telName,
+            HEADLESS: headless
+          })
+        });
+
+        const payload = await runResponse.json();
+        if (!runResponse.ok || !payload.success) {
+          throw new Error(payload.message || '启动任务失败');
+        }
+
+        setMessage(`任务已启动，taskId=${payload.taskId}`, 'success');
+        await readStatus();
+      } catch (error) {
+        setMessage(error.message || '请求失败', 'error');
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function stopTask() {
+      stopButton.disabled = true;
+      setMessage('正在停止任务...');
+
+      try {
+        const response = await fetch('/stop', {
+          method: 'POST'
+        });
+        const payload = await response.json();
+        setMessage(payload.message || '停止信号已发送', 'success');
+        await readStatus();
+      } catch (error) {
+        setMessage(error.message || '停止失败', 'error');
+      } finally {
+        stopButton.disabled = false;
+      }
+    }
+
+    form.addEventListener('submit', saveConfigAndRun);
+    refreshButton.addEventListener('click', () => {
+      readStatus().catch((error) => setMessage(error.message || '刷新失败', 'error'));
+    });
+    stopButton.addEventListener('click', stopTask);
+
+    Promise.all([readConfig(), readStatus()])
+      .catch((error) => setMessage(error.message || '初始化失败', 'error'));
+
+    setInterval(() => {
+      readStatus().catch(() => {});
+    }, 5000);
+  </script>
+</body>
+</html>
