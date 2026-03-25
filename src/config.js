@@ -24,10 +24,7 @@ const config = {
   PORT: parseNumber(process.env.PORT, 3000),
   HEADLESS: parseBoolean(process.env.HEADLESS, false),
   SLOW_MO: parseNumber(process.env.SLOW_MO, 0),
-  NAVIGATION_TIMEOUT: parseNumber(process.env.NAVIGATION_TIMEOUT, 30000),
-  // 匿名性配置
-  PROXY_URL: process.env.PROXY_URL || '',  // 代理地址，格式: protocol://user:pass@host:port
-  ENABLE_STEALTH: parseBoolean(process.env.ENABLE_STEALTH, true)  // 默认启用 stealth 插件
+  NAVIGATION_TIMEOUT: parseNumber(process.env.NAVIGATION_TIMEOUT, 30000)
 };
 
 function setConfig(key, value) {
@@ -57,11 +54,6 @@ function setConfig(key, value) {
 
   if (key === 'NAVIGATION_TIMEOUT') {
     config[key] = parseNumber(value, 30000);
-    return;
-  }
-
-  if (key === 'ENABLE_STEALTH') {
-    config[key] = parseBoolean(value, true);
     return;
   }
 

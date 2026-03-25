@@ -26,7 +26,36 @@ Windows 下也可以直接双击：
 
 - [http://localhost:3000/ui](http://localhost:3000/ui)
 
-## 2. 页面功能
+## 2. HTML 模式下还需不需要环境变量
+
+如果你是通过 HTML 页面手动填写：
+
+- 手机号
+- 姓名
+- 无头模式
+
+那么这三项不需要预先写在 `.env` 里。
+
+页面点击“保存并运行”后，会先调用后端接口把它们写入当前运行中的内存配置，然后立即启动任务。
+
+但下面这些配置仍然来自 `.env` 或代码默认值：
+
+- `BAIDU_URL`
+- `ENABLE_OTP`
+- `SLOW_MO`
+- `NAVIGATION_TIMEOUT`
+- `BROWSER_PATH`
+- `API_FILE`
+- `MAX_WORKERS`
+- `PORT`
+
+如果你想直接运行命令行模式 `npm start`，那仍然建议在 `.env` 中填写：
+
+- `TEL_NUMBER`
+- `TEL_NAME`
+- `HEADLESS`
+
+## 3. 页面功能
 
 HTML 页面分为两个区域：
 
@@ -41,13 +70,13 @@ HTML 页面分为两个区域：
 
 - [server.js](E:/dev/contactPutianHospital-nodejs/src/server.js)
 
-## 3. 字段说明
+## 4. 字段说明
 
 ### 手机号
 
 - 必填
 - 只能输入数字
-- 点击“运行”时会传给后端，并参与消息内容生成
+- 点击“保存并运行”时会传给后端，并参与消息内容生成
 
 ### 姓名
 
@@ -65,7 +94,7 @@ HTML 页面分为两个区域：
 - 无头模式只影响是否显示浏览器窗口
 - 不等于匿名，也不等于不会被目标站记录
 
-## 4. 按钮说明
+## 5. 按钮说明
 
 ### 保存并运行
 
@@ -98,7 +127,7 @@ HTML 页面分为两个区域：
 - 已经开始处理的页面可能仍会执行到当前步骤结束
 - 后续批次不再继续执行
 
-## 5. 点击运行后会发生什么
+## 6. 点击运行后会发生什么
 
 当你填写手机号和姓名后点击“保存并运行”，后端会：
 
@@ -117,7 +146,7 @@ HTML 页面分为两个区域：
 - [taskRunner.js](E:/dev/contactPutianHospital-nodejs/src/taskRunner.js)
 - [messageGenerator.js](E:/dev/contactPutianHospital-nodejs/src/messageGenerator.js)
 
-## 6. 状态面板说明
+## 7. 状态面板说明
 
 ### 运行中
 
@@ -151,7 +180,7 @@ HTML 页面分为两个区域：
 
 页面会每 5 秒自动刷新一次状态。
 
-## 7. 常见问题
+## 8. 常见问题
 
 ### 页面打不开
 
@@ -175,7 +204,7 @@ HTML 页面分为两个区域：
 可能原因：
 
 - 你勾选了“无头模式”
-- `.env` 里设置了 `HEADLESS=true`
+- 之前通过页面或 `.env` 把 `HEADLESS` 设成了 `true`
 
 ### 运行很慢
 
@@ -198,14 +227,14 @@ HTML 页面分为两个区域：
 
 - [.env.example](E:/dev/contactPutianHospital-nodejs/.env.example)
 
-## 8. 使用注意
+## 9. 使用注意
 
 - 这个 HTML 页面只是本地控制台，不是独立后端
 - 页面上的数据会通过本地 API 发给当前 Node 服务
 - 页面本身不保存历史任务；状态来自后端内存
 - 重启服务后，之前的运行状态不会保留
 
-## 9. 隐私提醒
+## 10. 隐私提醒
 
 这个页面输入的手机号和姓名会用于实际任务内容生成。
 

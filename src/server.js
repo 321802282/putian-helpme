@@ -1,6 +1,5 @@
 const express = require('express');
 const path = require('path');
-const cors = require('cors');
 const cron = require('node-cron');
 const { config, setConfig } = require('./config');
 const { runTask, taskStatus } = require('./taskRunner');
@@ -9,7 +8,6 @@ const app = express();
 const PORT = config.PORT || 3000;
 const publicDir = path.join(__dirname, '..', 'public');
 
-app.use(cors());
 app.use(express.json());
 app.use(express.static(publicDir));
 
@@ -43,7 +41,7 @@ app.get('/health', (req, res) => {
 });
 
 app.get('/config', (req, res) => {
-  const safeConfig = {
+  res.json({
     BAIDU_URL: config.BAIDU_URL,
     TEL_NAME: config.TEL_NAME,
     ENABLE_OTP: config.ENABLE_OTP,
@@ -51,12 +49,8 @@ app.get('/config', (req, res) => {
     BROWSER_PATH: config.BROWSER_PATH ? '[configured]' : '',
     API_FILE: config.API_FILE,
     MAX_WORKERS: config.MAX_WORKERS,
-    TEL_NUMBER: config.TEL_NUMBER || '',
-    PROXY_URL: config.PROXY_URL ? '[configured]' : '',
-    ENABLE_STEALTH: config.ENABLE_STEALTH
-  };
-
-  res.json(safeConfig);
+    TEL_NUMBER: config.TEL_NUMBER || ''
+  });
 });
 
 app.post('/config', (req, res) => {
@@ -68,9 +62,7 @@ app.post('/config', (req, res) => {
     BROWSER_PATH,
     API_FILE,
     MAX_WORKERS,
-    BAIDU_URL,
-    PROXY_URL,
-    ENABLE_STEALTH
+    BAIDU_URL
   } = req.body;
 
   if (TEL_NUMBER !== undefined) setConfig('TEL_NUMBER', TEL_NUMBER);
@@ -81,8 +73,6 @@ app.post('/config', (req, res) => {
   if (API_FILE !== undefined) setConfig('API_FILE', API_FILE);
   if (MAX_WORKERS !== undefined) setConfig('MAX_WORKERS', MAX_WORKERS);
   if (BAIDU_URL !== undefined) setConfig('BAIDU_URL', BAIDU_URL);
-  if (PROXY_URL !== undefined) setConfig('PROXY_URL', PROXY_URL);
-  if (ENABLE_STEALTH !== undefined) setConfig('ENABLE_STEALTH', ENABLE_STEALTH);
 
   res.json({ success: true, message: 'Config updated.' });
 });

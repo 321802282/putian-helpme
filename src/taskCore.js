@@ -1,18 +1,12 @@
 const fs = require('fs');
 const path = require('path');
 const puppeteer = require('puppeteer');
-const puppeteerExtra = require('puppeteer-extra');
-const StealthPlugin = require('puppeteer-extra-plugin-stealth');
 const { config } = require('./config');
 const { generateMessage } = require('./messageGenerator');
 
-// 初始化 stealth 插件
-if (config.ENABLE_STEALTH) {
-  puppeteerExtra.use(StealthPlugin());
-}
-
 const INPUT_SELECTOR = '.imlp-component-typebox-input.pc-imlp-component-typebox-input';
 const SEND_BUTTON_SELECTOR = '.imlp-component-typebox-send-btn.pc-imlp-component-typebox-send';
+
 const USER_AGENTS = [
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36',
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36 Edg/133.0.3065.82',
@@ -51,19 +45,6 @@ function buildBrowserOptions() {
     args: config.HEADLESS ? ['--window-size=1440,900'] : ['--start-maximized']
   };
 
-  // 添加代理配置
-  if (config.PROXY_URL) {
-    options.args = [
-      ...(config.HEADLESS ? ['--window-size=1440,900'] : ['--start-maximized']),
-      '--disable-blink-features=AutomationControlled'
-    ];
-    options.proxy = config.PROXY_URL;
-  } else {
-    options.args = config.HEADLESS
-      ? ['--window-size=1440,900', '--disable-blink-features=AutomationControlled']
-      : ['--start-maximized'];
-  }
-
   if (config.BROWSER_PATH) {
     options.executablePath = config.BROWSER_PATH;
   }
@@ -92,22 +73,6 @@ async function processUrl(browser, url, state, hooks) {
 
     page = await browser.newPage();
     await page.setUserAgent(getRandomUserAgent());
-
-    // 反指纹措施
-    await page.evaluateOnNewDocument(() => {
-      // 覆盖 webdriver 属性
-      Object.defineProperty(navigator, 'webdriver', { get: () => undefined });
-      // 覆盖 plugins 属性
-      Object.defineProperty(navigator, 'plugins', {
-        get: () => [1, 2, 3, 4, 5]
-      });
-      // 覆盖 languages
-      Object.defineProperty(navigator, 'languages', {
-        get: () => ['zh-CN', 'zh', 'en']
-      });
-      // 添加假的 chrome 对象
-      window.chrome = { runtime: {} };
-    });
     await page.goto(url, {
       waitUntil: 'domcontentloaded',
       timeout: config.NAVIGATION_TIMEOUT
@@ -121,7 +86,6 @@ async function processUrl(browser, url, state, hooks) {
 
     const message = generateMessage(config.TEL_NUMBER, config.TEL_NAME);
     hooks.onLog(`准备发送消息到 ${url}`);
-
     await input.type(message);
 
     const sendButton = await page.$(SEND_BUTTON_SELECTOR);
@@ -161,7 +125,7 @@ async function runAutomation(rawHooks = {}) {
     totalCount: state.totalCount
   });
 
-  const browser = await puppeteerExtra.launch(buildBrowserOptions());
+  const browser = await puppeteer.launch(buildBrowserOptions());
 
   try {
     const warmupPage = await browser.newPage();
